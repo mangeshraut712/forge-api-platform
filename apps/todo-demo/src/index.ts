@@ -8,6 +8,7 @@
  *   - FORGE_BASE_URL env var (defaults to http://localhost:4000)
  */
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import { createForgeClient, ForgeApiError } from "@mangeshraut/forge-sdk";
 
 const apiKey = process.env.FORGE_API_KEY ?? "";
@@ -78,15 +79,16 @@ async function demoCrud() {
 }
 
 async function demoIdempotency() {
+  const idemKey = `idem-replay-${randomUUID()}`;
   console.log("\n🔁 Testing idempotency replay...");
   try {
     const first = await client.createTodo(
       { title: "Idempotency test" },
-      "idem-replay-test",
+      idemKey,
     );
     const second = await client.createTodo(
       { title: "Idempotency test" },
-      "idem-replay-test",
+      idemKey,
     );
     if (first.id === second.id) {
       console.log("   ✅ Idempotency works — same ID returned on retry");
