@@ -334,7 +334,24 @@ describe("key service", () => {
       });
       expect(prisma.apiKey.update).toHaveBeenCalledWith({
         where: { id: "key_1" },
-        data: { revokedAt: expect.any(Date) },
+        data: { revokedAt: expect.any(Date), graceEndsAt: null },
+      });
+    });
+
+    it("ends a rotation grace window still running", async () => {
+      prisma.apiKey.findFirst.mockResolvedValue(
+        keyRecord({
+          revokedAt: new Date("2026-05-31T00:00:00.000Z"),
+          graceEndsAt: new Date("2099-06-07T00:00:00.000Z"),
+        }),
+      );
+      prisma.apiKey.update.mockResolvedValue({ id: "key_1" });
+
+      await revokeApiKey("proj_1", "key_1");
+
+      expect(prisma.apiKey.update).toHaveBeenCalledWith({
+        where: { id: "key_1" },
+        data: { revokedAt: expect.any(Date), graceEndsAt: null },
       });
     });
 
