@@ -141,6 +141,7 @@ describe("todo routes", () => {
         message: "Missing required scope(s): todos:read",
       });
       expect(mocks.listTodos).not.toHaveBeenCalled();
+      expect(mocks.checkQuota).not.toHaveBeenCalled();
       expect(mocks.logRequest).toHaveBeenCalledWith(
         expect.objectContaining({
           projectId: PROJECT_ID,
