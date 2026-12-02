@@ -12,8 +12,8 @@
     "lint": "echo \"no lint yet\""
   },
   "dependencies": {
-    "@mangeshraut/forge-sdk": "workspace:*",
-    "dotenv": "^17.4.2"
+    "@forge/config": "workspace:*",
+    "@mangeshraut/forge-sdk": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",

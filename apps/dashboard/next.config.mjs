@@ -1,3 +1,10 @@
+import { loadRepoEnv } from "@forge/config/load-repo-env";
+
+// Package scripts run with apps/dashboard as cwd. Next only reads .env files
+// from that directory, so the repo-root file from the quick start is loaded
+// here and Next records any variables it adds.
+loadRepoEnv();
+
 /** @type {import('next').NextConfig} */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
