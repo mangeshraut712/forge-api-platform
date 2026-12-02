@@ -2,7 +2,25 @@
   "name": "@forge/config",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "files": [
-    "tsconfig.base.json"
-  ]
+    "tsconfig.base.json",
+    "load-repo-env.mjs",
+    "load-repo-env.d.ts",
+    "register-repo-env.mjs",
+    "register-repo-env.d.ts"
+  ],
+  "exports": {
+    "./load-repo-env": {
+      "types": "./load-repo-env.d.ts",
+      "default": "./load-repo-env.mjs"
+    },
+    "./register-repo-env": {
+      "types": "./register-repo-env.d.ts",
+      "default": "./register-repo-env.mjs"
+    }
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
 }

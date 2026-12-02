@@ -2,7 +2,7 @@
  * Dev seed: creates a demo user, project, and a live API key.
  * The raw key is printed once to stdout — store it for todo-demo.
  */
-import "dotenv/config";
+import "@forge/config/register-repo-env";
 import { createHash, randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 
