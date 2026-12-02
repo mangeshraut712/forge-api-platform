@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   loginErrorMessage,
   publicActionError,
+  serializeExpiresAtInput,
   validateExpiresAt,
   validateKeyEnvironment,
   validateKeyName,
@@ -52,6 +53,35 @@ describe("dashboard input validation", () => {
       ok: true,
       value: new Date("2026-07-01T00:00:00.000Z"),
     });
+    expect(validateExpiresAt("2026-07-01T17:00", now)).toEqual({
+      ok: false,
+      error: "Expiration must include a timezone",
+    });
+    expect(validateExpiresAt("2026-07-01T17:00:00", now)).toEqual({
+      ok: false,
+      error: "Expiration must include a timezone",
+    });
+    expect(validateExpiresAt("2026-07-01T21:00:00.000Z", now)).toEqual({
+      ok: true,
+      value: new Date("2026-07-01T21:00:00.000Z"),
+    });
+    expect(validateExpiresAt("2026-07-01T21:00:00.000+00:00", now)).toEqual({
+      ok: true,
+      value: new Date("2026-07-01T21:00:00.000+00:00"),
+    });
+
+    const local = "2026-07-01T17:00";
+    const wire = serializeExpiresAtInput(local);
+    expect(wire).toBe(new Date(local).toISOString());
+    expect(wire).toMatch(/(?:Z|[+-]\d{2}:\d{2})$/);
+    expect(validateExpiresAt(wire, now)).toEqual({
+      ok: true,
+      value: new Date(local),
+    });
+    expect(serializeExpiresAtInput("")).toBeNull();
+    expect(serializeExpiresAtInput("2026-07-01T21:00:00.000Z")).toBe(
+      "2026-07-01T21:00:00.000Z",
+    );
   });
 
   it("hides unexpected errors and keeps auth failures generic", () => {
