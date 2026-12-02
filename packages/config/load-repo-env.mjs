@@ -23,7 +23,14 @@ export function findRepoRoot(startDir) {
 export function loadRepoEnv(
   startDir = dirname(fileURLToPath(import.meta.url)),
 ) {
-  const root = findRepoRoot(startDir);
+  // A deployed image may only have process env and no workspace file.
+  // Missing .env is optional; missing the checkout marker must be too.
+  let root;
+  try {
+    root = findRepoRoot(startDir);
+  } catch {
+    return { path: null, loaded: false };
+  }
   const path = resolve(root, ".env");
   if (!existsSync(path)) return { path, loaded: false };
   const result = config({ path, override: false });

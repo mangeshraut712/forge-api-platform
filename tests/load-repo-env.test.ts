@@ -83,6 +83,15 @@ describe("repository env", () => {
     expect(process.env.API_KEY_HASH_PEPPER).toBe("from-the-process");
   });
 
+  it("does not crash when the process has no workspace file", () => {
+    rememberEnv();
+    delete process.env.AUTH_DEV_LOGIN;
+    const dir = mkdtempSync(join(tmpdir(), "forge-no-workspace-"));
+
+    expect(loadRepoEnv(dir)).toEqual({ path: null, loaded: false });
+    expect(process.env.AUTH_DEV_LOGIN).toBeUndefined();
+  });
+
   it("leaves the environment alone when the root .env is absent", () => {
     rememberEnv();
     delete process.env.AUTH_DEV_LOGIN;
