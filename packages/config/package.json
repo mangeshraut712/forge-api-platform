@@ -6,13 +6,13 @@
   "files": [
     "tsconfig.base.json",
     "load-repo-env.mjs",
-    "load-repo-env.d.ts",
+    "load-repo-env.d.mts",
     "register-repo-env.mjs",
     "register-repo-env.d.ts"
   ],
   "exports": {
     "./load-repo-env": {
-      "types": "./load-repo-env.d.ts",
+      "types": "./load-repo-env.d.mts",
       "default": "./load-repo-env.mjs"
     },
     "./register-repo-env": {
