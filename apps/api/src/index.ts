@@ -2,7 +2,7 @@
  * ForgeAPI server — Fastify entry point.
  * Wires CORS, request-id, auth, quota, logging, error handling, and routes.
  */
-import "dotenv/config";
+import "@forge/config/register-repo-env";
 import Fastify from "fastify";
 import { pathToFileURL } from "node:url";
 import { env } from "./lib/env.js";
