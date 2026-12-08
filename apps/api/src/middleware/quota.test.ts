@@ -115,6 +115,36 @@ describe("quota middleware", () => {
     expect(created.handled()).toBe(false);
   });
 
+  it("does not charge quota when an earlier route guard rejects the request", async () => {
+    const guarded = Fastify({ logger: false });
+    app = guarded;
+    guarded.addHook("onRequest", async (request) => {
+      request.requestId = "req_quota";
+      request.auth = authContext();
+    });
+    await quotaPlugin(guarded);
+    await errorHandlerPlugin(guarded);
+    guarded.get(
+      "/v1/todos",
+      {
+        preHandler: async (_request, reply) => {
+          return reply.code(403).send({
+            error: { code: "insufficient_scope", message: "Missing scope" },
+          });
+        },
+      },
+      async () => ({ ok: true }),
+    );
+
+    const response = await guarded.inject({
+      method: "GET",
+      url: "/v1/todos",
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(checkQuota).not.toHaveBeenCalled();
+  });
+
   it("lets a quota service failure reach the error handler", async () => {
     checkQuota.mockRejectedValue(quotaExceeded("Quota service unavailable"));
     const created = await createApp({ auth: authContext() });
