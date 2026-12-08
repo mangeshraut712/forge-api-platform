@@ -126,7 +126,8 @@ export async function revokeApiKey(projectId: string, keyId: string) {
   }
   return prisma.apiKey.update({
     where: { id: keyId },
-    data: { revokedAt: new Date() },
+    // Immediate revoke: also end any rotation grace window still running.
+    data: { revokedAt: new Date(), graceEndsAt: null },
   });
 }
 
