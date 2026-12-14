@@ -276,3 +276,77 @@ describe("ForgeClient", () => {
     expect(calledUrl).toBe("http://api.example.com/v1/todos?limit=20");
   });
 });
+
+describe("successful response body failures", () => {
+  it("rejects malformed success JSON instead of resolving undefined", async () => {
+    const client = createForgeClient({
+      apiKey: "forge_test_" + "a".repeat(48),
+      maxRetries: 0,
+      fetchImpl: mockFetch(
+        new Response("<html>upstream failure</html>", { status: 200 }),
+      ),
+    });
+    await expect(client.listTodos()).rejects.toBeInstanceOf(SyntaxError);
+  });
+
+  it("retries a safe read when its first successful body cannot be parsed", async () => {
+    const expected = { data: [], nextCursor: null };
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("truncated", { status: 200 }))
+      .mockResolvedValueOnce(jsonResponse(expected));
+    const client = createForgeClient({
+      apiKey: "forge_test_" + "a".repeat(48),
+      maxRetries: 1,
+      retryBaseDelayMs: 0,
+      fetchImpl: fetchFn as unknown as typeof fetch,
+    });
+    await expect(client.listTodos()).resolves.toEqual(expected);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry a write when the success body is unreadable", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValue(new Response("truncated", { status: 201 }));
+    const client = createForgeClient({
+      apiKey: "forge_test_" + "a".repeat(48),
+      maxRetries: 2,
+      retryBaseDelayMs: 0,
+      fetchImpl: fetchFn as unknown as typeof fetch,
+    });
+    await expect(
+      client.createTodo({ title: "Only create once" }),
+    ).rejects.toBeInstanceOf(SyntaxError);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("rejects when the successful response body stalls past the request deadline", async () => {
+  const fetchFn: typeof fetch = async (_url, init) =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          init?.signal?.addEventListener(
+            "abort",
+            () => {
+              controller.error(
+                new DOMException("The body read was aborted", "AbortError"),
+              );
+            },
+            { once: true },
+          );
+        },
+      }),
+      { status: 200 },
+    );
+  const client = createForgeClient({
+    apiKey: "forge_test_" + "a".repeat(48),
+    maxRetries: 0,
+    timeoutMs: 10,
+    fetchImpl: fetchFn,
+  });
+  await expect(client.listTodos()).rejects.toMatchObject({
+    name: "AbortError",
+  });
+});

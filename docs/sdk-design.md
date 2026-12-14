@@ -67,10 +67,12 @@ try {
 }
 ```
 
+Successful responses other than 204 must contain readable JSON. A body parsing or read failure rejects with the underlying error after any GET retries, rather than resolving to `undefined`. This includes invalid JSON and an abort while reading the body.
+
 ## Retry Behavior
 
 - **Safe methods (GET)** — retried up to `maxRetries` times with exponential backoff on:
-  - Network errors / timeouts
+  - Network errors / timeouts, including response-body read or JSON parsing failures
   - HTTP 429 (rate limited)
   - HTTP 5xx (server errors)
 - **Unsafe methods (POST/PUT/DELETE)** — never retried automatically (to avoid duplicate side effects). Use the `Idempotency-Key` header for safe retries.
