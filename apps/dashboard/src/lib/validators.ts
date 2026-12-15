@@ -57,11 +57,31 @@ export function validateKeyEnvironment(
   return { ok: true, value: environment };
 }
 
+/** `datetime-local` values have no offset. `Z` or `±hh:mm` makes the instant absolute. */
+const EXPLICIT_TIME_ZONE = /(?:Z|[+-]\d{2}:\d{2})$/i;
+const DATETIME_LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/;
+
+/**
+ * The expiration input is a datetime-local string. Interpret it in the
+ * browser's timezone and send a UTC instant so the server does not read it
+ * in the host timezone.
+ */
+export function serializeExpiresAtInput(value: string): string | null {
+  if (!value) return null;
+  if (!DATETIME_LOCAL.test(value)) return value;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toISOString();
+}
+
 export function validateExpiresAt(
   expiresAt: string | null | undefined,
   now = Date.now(),
 ): FieldResult<Date | null> {
   if (!expiresAt) return { ok: true, value: null };
+  if (!EXPLICIT_TIME_ZONE.test(expiresAt)) {
+    return { ok: false, error: "Expiration must include a timezone" };
+  }
   const parsed = new Date(expiresAt);
   if (Number.isNaN(parsed.getTime())) {
     return { ok: false, error: "Expiration must be a valid date" };
