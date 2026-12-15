@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@forge/auth": "workspace:*",
+    "@forge/config": "workspace:*",
     "@forge/db": "workspace:*",
     "@forge/shared": "workspace:*",
     "next": "^15.5.29",

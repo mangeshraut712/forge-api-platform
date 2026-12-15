@@ -40,15 +40,15 @@ importers:
       '@forge/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@forge/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@forge/db':
         specifier: workspace:*
         version: link:../../packages/db
       '@forge/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      dotenv:
-        specifier: ^17.4.2
-        version: 17.4.2
       fastify:
         specifier: ^5.12.6
         version: 5.12.7
@@ -80,6 +80,9 @@ importers:
       '@forge/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@forge/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@forge/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -117,12 +120,12 @@ importers:
 
   apps/todo-demo:
     dependencies:
+      '@forge/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@mangeshraut/forge-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
-      dotenv:
-        specifier: ^17.4.2
-        version: 17.4.2
     devDependencies:
       '@types/node':
         specifier: ^22.13.10
@@ -147,16 +150,20 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.1)(vite@7.3.7(@types/node@22.20.1)(jiti@2.7.0)(tsx@4.23.11))
 
-  packages/config: {}
-
-  packages/db:
+  packages/config:
     dependencies:
-      '@prisma/client':
-        specifier: ^6.5.0
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
+
+  packages/db:
+    dependencies:
+      '@forge/config':
+        specifier: workspace:*
+        version: link:../config
+      '@prisma/client':
+        specifier: ^6.5.0
+        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
     devDependencies:
       '@types/node':
         specifier: ^22.13.10

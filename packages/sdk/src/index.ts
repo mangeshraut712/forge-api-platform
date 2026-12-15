@@ -235,7 +235,11 @@ export class ForgeClient {
           return undefined as T;
         }
 
-        const json = await res.json().catch(() => undefined);
+        // A failed success-body read must reach the retry/error path. Only
+        // error responses may omit JSON while preserving their HTTP status.
+        const json = res.ok
+          ? await res.json()
+          : await res.json().catch(() => undefined);
 
         if (!res.ok) {
           // Retry on 429 (rate limited) and 5xx for safe requests

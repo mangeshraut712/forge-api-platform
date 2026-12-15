@@ -7,7 +7,7 @@
  *   - FORGE_API_KEY env var set (from seed output)
  *   - FORGE_BASE_URL env var (defaults to http://localhost:4000)
  */
-import "dotenv/config";
+import "@forge/config/register-repo-env";
 import { randomUUID } from "node:crypto";
 import { createForgeClient, ForgeApiError } from "@mangeshraut/forge-sdk";
 
