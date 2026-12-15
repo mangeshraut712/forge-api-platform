@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createApiKeyAction } from "@/lib/key-actions";
+import { serializeExpiresAtInput } from "@/lib/validators";
 import { ALL_SCOPES, SCOPES, type Scope } from "@forge/shared";
 
 export default function CreateKeyForm({ projectId }: { projectId: string }) {
@@ -28,7 +29,7 @@ export default function CreateKeyForm({ projectId }: { projectId: string }) {
       name,
       environment,
       scopes,
-      expiresAt: expiresAt || null,
+      expiresAt: serializeExpiresAtInput(expiresAt),
     });
 
     if (result.success) {
