@@ -1,14 +1,18 @@
-# ForgeAPI Platform
-
-[Open ForgeAPI](https://mangeshraut712.github.io/forge-api-platform/)
+# ForgeAPI
 
 [![CI](https://github.com/mangeshraut712/forge-api-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/forge-api-platform/actions/workflows/ci.yml)
+
+[Try the request lab](https://mangeshraut712.github.io/forge-api-platform/)
 
 A self-hosted API-platform starter for teams that need secure API keys, scoped access, quotas, idempotent writes, request tracing, and a typed client without assembling those primitives from scratch.
 
 ForgeAPI is built for platform engineers, backend developers, and small teams building internal, partner, multi-tenant, or AI/tool APIs. It is also a concrete reference project for understanding how these concerns fit together.
 
 > Current status (September 2026): Early-stage reference implementation. The Todo API is the example resource; ForgeAPI is not a hosted SaaS product.
+
+Send the same simulated write twice. Then reuse the key with a different title to see why the second payload conflicts.
+
+[Architecture](docs/architecture.md) · [Quota behavior](docs/quotas.md) · [SDK design](docs/sdk-design.md) · [All guides](docs/README.md)
 
 ## Screenshots
 
