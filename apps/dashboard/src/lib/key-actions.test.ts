@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => {
@@ -15,6 +14,13 @@ const m = vi.hoisted(() => {
   };
 });
 
+vi.mock("node:crypto", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:crypto")>();
+  return {
+    ...actual,
+    randomBytes: (size: number) => Buffer.alloc(size, 0xab),
+  };
+});
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@forge/db", () => ({
   prisma: { apiKey: m.apiKey, project: m.project, $transaction: m.transaction },
@@ -31,7 +37,14 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date("2026-12-17T12:00:00Z");
-const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+// randomBytes is pinned, so the expected hashes are sha256("test-pepper" + key),
+// precomputed with the API's scheme (apps/api/src/lib/key-crypto.ts).
+const TEST_KEY = "forge_test_" + "ab".repeat(24);
+const LIVE_KEY = "forge_live_" + "ab".repeat(24);
+const TEST_KEY_HASH =
+  "7440621a8c4a96e1f5bfa2cf179d6189f89cf9f71f9af71d26c722dc4c7f91e3";
+const LIVE_KEY_HASH =
+  "d703600ceda8538dcd54610acc7be6fa788faa8d77fc7511289fb3ecca09bdfc";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -70,7 +83,7 @@ describe("createApiKeyAction", () => {
     const result = await createApiKeyAction(base);
     expect(result.success).toBe(true);
     const rawKey = (result as { rawKey: string }).rawKey;
-    expect(rawKey).toMatch(/^forge_test_[a-f0-9]{48}$/);
+    expect(rawKey).toBe(TEST_KEY);
 
     const data = m.apiKey.create.mock.calls[0]![0].data;
     expect(data).toMatchObject({
@@ -80,7 +93,7 @@ describe("createApiKeyAction", () => {
       scopes: ["todos:read"],
     });
     expect(data.keyPrefix).toBe(rawKey.slice(0, 16));
-    expect(data.keyHash).toBe(sha("test-pepper" + rawKey));
+    expect(data.keyHash).toBe(TEST_KEY_HASH);
     expect(JSON.stringify(data)).not.toContain(rawKey);
     expect(data).not.toHaveProperty("expiresAt");
     expect(m.assertProjectOwner).toHaveBeenCalledWith(
@@ -182,7 +195,7 @@ describe("rotateApiKeyAction", () => {
     const result = await rotateApiKeyAction({ projectId: "p1", keyId: "k1" });
     expect(result.success).toBe(true);
     const rawKey = (result as { rawKey: string }).rawKey;
-    expect(rawKey).toMatch(/^forge_live_/);
+    expect(rawKey).toBe(LIVE_KEY);
     expect(m.tx.apiKey.update).toHaveBeenCalledWith({
       where: { id: "k1" },
       data: { revokedAt: NOW, graceEndsAt: new Date(NOW.getTime() + 7 * DAY) },
@@ -192,7 +205,7 @@ describe("rotateApiKeyAction", () => {
       environment: "LIVE",
       scopes: ["todos:read"],
       rotatedFromId: "k1",
-      keyHash: sha("test-pepper" + rawKey),
+      keyHash: LIVE_KEY_HASH,
     });
   });
 
