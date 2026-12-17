@@ -1,5 +1,7 @@
 # ForgeAPI Platform
 
+[Open ForgeAPI](https://mangeshraut712.github.io/forge-api-platform/)
+
 [![CI](https://github.com/mangeshraut712/forge-api-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/forge-api-platform/actions/workflows/ci.yml)
 
 A self-hosted API-platform starter for teams that need secure API keys, scoped access, quotas, idempotent writes, request tracing, and a typed client without assembling those primitives from scratch.
