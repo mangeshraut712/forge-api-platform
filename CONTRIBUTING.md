@@ -54,3 +54,7 @@ fix: reject malformed idempotency keys
 ## Code style
 
 The repository uses Prettier for formatting and TypeScript strictness for type safety. Prefer small, readable changes that follow the surrounding module structure.
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.

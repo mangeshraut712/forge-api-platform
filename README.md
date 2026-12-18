@@ -498,3 +498,5 @@ Please do not report security vulnerabilities in public issues. See [SECURITY.md
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
