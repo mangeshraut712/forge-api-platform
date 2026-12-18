@@ -29,3 +29,11 @@ Dependabot version updates and Dependabot security updates are disabled for this
 - Use development-only API keys locally.
 - Use a strong, separate <code>AUTH_SECRET</code> and <code>API_KEY_HASH_PEPPER</code> in production.
 - Do not use development login settings in production.
+
+## Security review guidelines
+
+- Redact authorization headers and private request bodies in examples and logs.
+- Check that changes preserve access controls and keep each user's data isolated. For permission changes, look for tests covering both allowed and denied requests.
+- Check how new inputs reach file operations, queries, rendered output, and external services. Use the project's validation and safe handling patterns.
+- Keep credentials and personal data out of logs, examples, fixtures, and build artifacts. Review changes to dependencies and CI permissions for unnecessary access.
+- Use synthetic data for verification. If a finding involves sensitive information, describe the impact privately through the project's reporting process and omit confidential details from public comments.
