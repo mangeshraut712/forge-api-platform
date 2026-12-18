@@ -164,7 +164,7 @@ docker-compose.yml    PostgreSQL and Redis development services
 ### Prerequisites
 
 - Node.js 22.x
-- pnpm 9.x
+- pnpm 9.15.0 (pinned in `package.json`)
 - Docker and Docker Compose
 
 The repository includes an <code>.nvmrc</code> file for the expected Node.js version.
@@ -178,8 +178,11 @@ cd forge-api-platform
 nvm install
 nvm use
 corepack enable
-pnpm install
+pnpm --version
+pnpm install --frozen-lockfile
 ```
+
+If the version differs from 9.15.0, use `npx --yes pnpm@9.15.0 install --frozen-lockfile` and the same pinned runner for subsequent pnpm commands. A newer global pnpm can reject the workspace overrides even when the lockfile is current.
 
 ### Configure the environment
 
