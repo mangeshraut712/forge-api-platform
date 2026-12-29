@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { assertProjectOwner } from "@forge/auth";
 import { resolvePlanQuota, quotaWindowId } from "@forge/shared";
 import { getSessionUser } from "@/lib/session";
-import { activeApiKeyWhere, loadUsageSummary } from "@/lib/usage-stats";
+import {
+  activeApiKeyWhere,
+  formatRequestTime,
+  loadUsageSummary,
+} from "@/lib/usage-stats";
 
 export default async function UsagePage({
   params,
@@ -135,7 +139,7 @@ export default async function UsagePage({
               <caption className="sr-only">Recent API requests</caption>
               <thead>
                 <tr>
-                  <th scope="col">Time</th>
+                  <th scope="col">Time (UTC)</th>
                   <th scope="col">Method</th>
                   <th scope="col">Path</th>
                   <th scope="col">Status</th>
@@ -147,7 +151,7 @@ export default async function UsagePage({
                 {recentLogs.map((log) => (
                   <tr key={log.id}>
                     <td style={{ fontSize: "0.8rem", color: "#a3a3a3" }}>
-                      {new Date(log.createdAt).toLocaleString()}
+                      {formatRequestTime(log.createdAt)}
                     </td>
                     <td style={{ fontSize: "0.8rem" }}>{log.method}</td>
                     <td style={{ fontSize: "0.8rem", fontFamily: "monospace" }}>

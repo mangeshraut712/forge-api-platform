@@ -460,7 +460,7 @@ ForgeAPI applies several security controls:
 - Deleted users are prevented from authenticating, including keys that were still inside a rotation grace window.
 - The dashboard rejects unverified Google emails and requires <code>AUTH_SECRET</code> to be at least 32 characters in production.
 - IP rate limits do not apply to <code>/health</code> or <code>/ready</code>, and <code>TRUST_PROXY</code> defaults to false so clients cannot spoof <code>X-Forwarded-For</code>.
-- Request logs store the path without the query string.
+- Request logs store the path without the query string. The dashboard shows request times in UTC with millisecond precision.
 - Request IDs are generated and returned with errors.
 - Request bodies are size-limited.
 - Idempotency records are committed with their write side effects.

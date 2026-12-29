@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   activeApiKeyWhere,
+  formatRequestTime,
   loadUsageSummary,
   shapeUsageSummary,
   toCount,
@@ -8,6 +9,19 @@ import {
 } from "./usage-stats";
 
 describe("usage stats", () => {
+  it("distinguishes the repeated local hour and requests a millisecond apart", () => {
+    const times = [
+      "2026-11-01T01:30:00.123-04:00",
+      "2026-11-01T01:30:00.123-05:00",
+      "2026-11-01T01:30:00.124-05:00",
+    ];
+    expect(times.map((time) => formatRequestTime(new Date(time)))).toEqual([
+      "2026-11-01 05:30:00.123",
+      "2026-11-01 06:30:00.123",
+      "2026-11-01 06:30:00.124",
+    ]);
+  });
+
   it("normalizes database numbers", () => {
     expect(toCount("12")).toBe(12);
     expect(toCount(3.9)).toBe(3);
