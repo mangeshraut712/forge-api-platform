@@ -17,6 +17,11 @@ type UsageRow = {
   p95: unknown;
 };
 
+/** The usage table labels this column UTC, matching the quota window. */
+export function formatRequestTime(createdAt: Date): string {
+  return createdAt.toISOString().replace("T", " ").slice(0, -1);
+}
+
 export function toCount(value: unknown): number {
   if (typeof value === "number" && Number.isFinite(value)) {
     return Math.max(0, Math.trunc(value));
